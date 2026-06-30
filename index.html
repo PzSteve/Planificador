@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora de Almacén y Menú Semanal</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; margin: 0; padding: 20px; color: #333; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        h1, h2 { color: #2c3e50; text-align: center; }
+        .input-group { text-align: center; margin-bottom: 30px; }
+        input[type="number"] { padding: 10px; width: 80px; font-size: 16px; border: 2px solid #cbd5e1; border-radius: 6px; text-align: center; }
+        button { padding: 10px 20px; font-size: 16px; background-color: #27ae60; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
+        button:hover { background-color: #219653; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #e2e8f0; padding: 12px; text-align: left; }
+        th { background-color: #f8fafc; color: #64748b; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
+        .card { background: #f8fafc; padding: 20px; border-radius: 8px; border-left: 5px solid #3498db; }
+        .card-almacen { border-left-color: #e67e22; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Planificador de Almacén Semanal</h1>
+    
+    <div class="input-group">
+        <label for="personas" style="font-weight: bold; margin-right: 10px;">Número de personas en casa:</label>
+        <input type="number" id="personas" value="4" min="1">
+        <button onclick="calcularTodo()">Calcular Semana</button>
+    </div>
+
+    <div class="grid">
+        <!-- TABLA DE COMPRAS -->
+        <div class="card">
+            <h2>🛒 Lista de Compras</h2>
+            <table>
+                <thead>
+                    <tr><th>Ingrediente</th><th>Cantidad Total</th></tr>
+                </thead>
+                <tbody id="tabla-compras">
+                    <!-- Se llena con JavaScript -->
+                </tbody>
+            </table>
+        </div>
+
+        <!-- ESTIMACIÓN DE ALMACÉN -->
+        <div class="card card-almacen">
+            <h2>📦 Estimación de Almacén</h2>
+            <table>
+                <thead>
+                    <tr><th>Zona</th><th>Espacio Requerido</th></tr>
+                </thead>
+                <tbody id="tabla-almacen">
+                    <!-- Se llena con JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+function calcularTodo() {
+    const numPersonas = parseInt(document.getElementById('personas').value);
+    
+    // Base de datos por persona a la semana
+    const baseCompras = [
+        { nombre: "Huevos", cant: 15, unidad: "unidades" },
+        { nombre: "Pechuga de Pollo", cant: 1, unidad: "kg" },
+        { nombre: "Pescado (Bonito/Jurel)", cant: 0.5, unidad: "kg" },
+        { nombre: "Arroz Superior", cant: 0.5, unidad: "kg" },
+        { nombre: "Papa blanca", cant: 1, unidad: "kg" },
+        { nombre: "Verduras mixtas", cant: 1.5, unidad: "kg" }
+    ];
+
+    // Limpiar tablas
+    const tablaCompras = document.getElementById('tabla-compras');
+    const tablaAlmacen = document.getElementById('tabla-almacen');
+    tablaCompras.innerHTML = "";
+    tablaAlmacen.innerHTML = "";
+
+    let totalKgRefrigeradora = 0;
+    let totalKgAlacena = 0;
+
+    // Calcular compras e inventario
+    baseCompras.forEach(item => {
+        const totalCantidad = item.cant * numPersonas;
+        
+        // Insertar en la lista de compras
+        tablaCompras.innerHTML += `<tr><td>${item.nombre}</td><td>${totalCantidad} ${item.unidad}</td></tr>`;
+
+        // Clasificar para el almacén (asumiendo pesos promedio para los huevos)
+        const pesoAprox = item.unidad === "unidades" ? (totalCantidad * 0.06) : totalCantidad;
+        if (item.nombre.includes("Pollo") || item.nombre.includes("Pescado") || item.nombre.includes("Verduras") || item.nombre.includes("Huevos")) {
+            totalKgRefrigeradora += pesoAprox;
+        } else {
+            totalKgAlacena += pesoAprox;
+        }
+    });
+
+    // Insertar en la tabla de almacén
+    tablaAlmacen.innerHTML += `<tr><td><strong>Refrigeradora / Cooler</strong><br><small>(Carnes, verduras, huevos)</small></td><td>Aprox. ${totalKgRefrigeradora.toFixed(2)} kg libres</td></tr>`;
+    tablaAlmacen.innerHTML += `<tr><td><strong>Alacena / Estante</strong><br><small>(Arroz, menestras, papas)</small></td><td>Aprox. ${totalKgAlacena.toFixed(2)} kg libres</td></tr>`;
+}
+
+// Ejecutar al cargar la página por primera vez
+window.onload = calcularTodo;
+</script>
+
+</body>
+</html>
